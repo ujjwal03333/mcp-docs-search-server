@@ -15,4 +15,4 @@ All commits after `b65aa7b`:
 - Modified: `src/modules/mcp/services/mcp.ts`, where `createMcpServer` now takes an optional `docs` service and registers its tools, resources and resource template (about 25 added lines; nothing upstream was removed)
 - Docs: new `README.md`, `ATTRIBUTION.md`, `CHANGELOG.md`; the upstream README moved unedited to `UPSTREAM_README.md`
 
-Work on these changes was done with help from an AI coding assistant. I reviewed it, and the tests run without network access.
+Work on these changes was done with help from an AI coding assistant; the tests run without network access.
