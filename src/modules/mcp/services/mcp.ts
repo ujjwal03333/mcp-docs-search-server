@@ -21,6 +21,7 @@ import {
   UnsubscribeRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod/v4";
+import { createDocsService, type DocsService } from "../../docs/tools.js";
 
 type ToolInput = Tool["inputSchema"];
 
@@ -109,7 +110,13 @@ interface McpServerWrapper {
   cleanup: () => void;
 }
 
-export const createMcpServer = (): McpServerWrapper => {
+export interface CreateMcpServerOptions {
+  /** Documentation search tools; defaults to DOCS_DIR or ./docs. */
+  docs?: DocsService;
+}
+
+export const createMcpServer = (options: CreateMcpServerOptions = {}): McpServerWrapper => {
+  const docs = options.docs ?? createDocsService();
   const server = new Server(
     {
       name: "example-servers/feature-reference",
@@ -259,8 +266,11 @@ export const createMcpServer = (): McpServerWrapper => {
       },
     ];
 
+    // Local documentation files are listed on the first page only.
+    const docResources = startIndex === 0 ? await docs.resources() : [];
+
     return {
-      resources: [...resources, ...uiResources],
+      resources: [...resources, ...uiResources, ...docResources],
       nextCursor,
     };
   });
@@ -272,6 +282,12 @@ export const createMcpServer = (): McpServerWrapper => {
           uriTemplate: "test://static/resource/{id}",
           name: "Static Resource",
           description: "A static resource with a numeric ID",
+        },
+        {
+          uriTemplate: "docs://{path}",
+          name: "Documentation file",
+          description: "A Markdown file from the local docs folder",
+          mimeType: "text/markdown",
         },
       ],
     };
@@ -289,6 +305,9 @@ export const createMcpServer = (): McpServerWrapper => {
         };
       }
     }
+
+    const doc = await docs.read(uri);
+    if (doc) return doc;
 
     // MCP Apps UI resources
     if (uri === HELLO_WORLD_APP_URI) {
@@ -493,6 +512,7 @@ export const createMcpServer = (): McpServerWrapper => {
         inputSchema: { type: "object", properties: {} },
         _meta: { ui: { resourceUri: HELLO_WORLD_APP_URI } },
       },
+      ...docs.tools(),
     ];
 
     return { tools };
@@ -500,6 +520,9 @@ export const createMcpServer = (): McpServerWrapper => {
 
   server.setRequestHandler(CallToolRequestSchema, async (request, extra) => {
     const { name, arguments: args } = request.params;
+
+    const docsResult = await docs.call(name, args);
+    if (docsResult) return docsResult;
 
     if (name === ToolName.ECHO) {
       const validatedArgs = EchoSchema.parse(args);
