@@ -14,6 +14,6 @@ All commits after `b65aa7b`:
 - New: `src/modules/docs/corpus.ts`, `search.ts`, `tools.ts`, `docs.test.ts`
 - Modified: `src/modules/mcp/services/mcp.ts`, where `createMcpServer` now takes an optional `docs` service and registers its tools, resources and resource template (about 25 added lines; nothing upstream was removed)
 - Docs: new `README.md`, `ATTRIBUTION.md`, `CHANGELOG.md`; the upstream README moved unedited to `UPSTREAM_README.md`
-- Metadata: `package.json` / `package-lock.json` name and description now describe this repo; the CI workflow is named `CI`
+- Metadata: `package.json` / `package-lock.json` name and description now describe this repo; the CI workflow is named `CI`; the empty upstream `.git-blame-ignore-revs` was removed
 
 Work on these changes was done with help from an AI coding assistant; the tests run without network access.
