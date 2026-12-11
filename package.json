@@ -1,7 +1,7 @@
 {
-  "name": "mcp-server-example-remote",
+  "name": "mcp-docs-search-server",
   "version": "1.0.0",
-  "description": "MCP Feature Reference Server with OAuth - Unified Implementation",
+  "description": "Remote MCP server with OAuth that lets AI clients search and read a folder of Markdown docs, with file and line citations",
   "type": "module",
   "main": "dist/index.js",
   "scripts": {
